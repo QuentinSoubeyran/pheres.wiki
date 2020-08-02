@@ -1,1 +1,1 @@
-Welcome to the jsonplus wiki!
+Welcome to the Pheres wiki!
