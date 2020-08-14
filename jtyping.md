@@ -5,13 +5,13 @@ This page documents utilities for typing and type-checkin JSON
 ## Exceptions
 The following exceptions are defined
 
-### <pre>JSONTypeError([JSONError](generic#JSONError))</pre>
+### <pre>JSONTypeError([JSONError](generic#jsonerrorexception))</pre>
 Error raised when there is a problem with types in Pheres, for instance when a value is not proper JSON
 
-### <pre>TypeHintError([JSONError](generic#JSONError))</pre>
+### <pre>TypeHintError([JSONError](generic#jsonerrorexception))</pre>
 Error raised when a type-hint is not a valid type-hint for JSON
 
-### <pre>CycleError([JSONError](generic#JSONError))</pre>
+### <pre>CycleError([JSONError](generic#jsonerrorexception))</pre>
 Error raised when a value or type-hint has cyclic references and that is not allowed in the context
 
 ## Functions
