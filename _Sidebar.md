@@ -1,7 +1,7 @@
 - [Home](Home)
-- Reference
-    - [utils](utils)
+- [Reference](generic)
     - [jtyping](jtyping)
+    - [utils](utils)
     - [decoder](decoder)
     - [jsonize](jsonize)
 - [Types](types)

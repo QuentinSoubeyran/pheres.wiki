@@ -1,7 +1,5 @@
 Welcome to the Pheres wiki!
 
-This wiki is split up four categories:
-+ [utils](utils): Various utilities for working with JSON
-+ [jtyping](jtyping): JSON typing and type-checking utilities
-+ [decoder](decoder): Typed JSON decoding utilities
-+ [jsonize](jsonize): Utilities for the JSONable API
+This wiki is split in categories (see sidebar). Those categories loosely follow the submodules found in pheres. Note that pheres' submodules are *not* intended to be imported: just `import pheres` and use it directly.
+
+Tutorials, when needed, are included in the category documentation.
