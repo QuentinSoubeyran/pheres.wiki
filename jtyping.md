@@ -5,14 +5,14 @@ This page documents utilities for typing and type-checkin JSON
 ## Exceptions
 The following exceptions are defined
 
-### <pre>JSONTypeError([JSONError](generic))</pre>
+### <code>JSONTypeError([JSONError](generic))</code>
 Error raised when there is a problem with types in Pheres, for instance when a value is not proper JSON
 
 Attributes:
  + `obj` the python object that triggered the error
  + `message` an explanation of the error 
 
-### <pre>TypeHintError([JSONError](generic))</pre>
+### <code>TypeHintError([JSONError](generic))</code>
 Error raised when a type-hint is not a valid type-hint for JSON
 
 Attributes:
@@ -20,7 +20,7 @@ Attributes:
 + `message` an explanation of the error
 
 
-### <pre>CycleError([JSONError](generic))</pre>
+### <code>CycleError([JSONError](generic))</code>
 Error raised when a value or type-hint has cyclic references and that is not allowed in the context
 
 Attributes:
@@ -32,7 +32,7 @@ Attributes:
 
 ## Type utilities
 
-### <pre>typeof(obj: [JSONType](types)) -> [`JSONValue`](types), [`JSONArray`](types), [`JSONObject`](types)</pre>
+### <code>typeof(obj: [JSONType](types)) -> [`JSONValue`](types), [`JSONArray`](types), [`JSONObject`](types)</code>
 Return the type of a JSON object in python. This function return the actual type-hint object, so compare using the `is` operator.
 
 Raises `JSONTypeError` if the object is not a valid JSON type.
@@ -41,32 +41,32 @@ Raises `JSONTypeError` if the object is not a valid JSON type.
 
 
 
-### <pre>is_json(obj: [JSONType](types)) -> bool </pre>
+### <code>is_json(obj: [JSONType](types)) -> bool </code>
 Test if the passed value is a valid JSON. Recursively test containers to assert that all values are valid.
 
 Raises `CycleError` if the object contain circular references, as this is not allowed in JSON.
 
 
 
-### <pre>is_number(obj: [JSONType](types)) -> bool </pre>
+### <code>is_number(obj: [JSONType](types)) -> bool </code>
 Test if the value is a JSON number.
 
 
 
-### <pre>is_value(obj: [JSONType](types)) -> bool </pre>
+### <code>is_value(obj: [JSONType](types)) -> bool </code>
 Test if the value is a JSON value. Equivalent to `typeof(obj) is JSONValue`
 
 
-### <pre>is_array(obj: [JSONType](types)) -> bool </pre>
+### <code>is_array(obj: [JSONType](types)) -> bool </code>
 Test if the value is a JSON array. The test is shallow (values inside the array are not tested). Equivalent to `typeof(obj) is JSONArray`
 
 
-### <pre>is_object(obj: [JSONType](types)) -> bool </pre>
+### <code>is_object(obj: [JSONType](types)) -> bool </code>
 Test if the value is a JSON object. The test is shallow (values inside the dictionary are not tested). Equivalent to `typeof(obj) is JSONObject`
 
 
 
-### <pre> typecheck(value: [JSONType](types), tp: TypeHint) -> bool </pre>
+### <code> typecheck(value: [JSONType](types), tp: TypeHint) -> bool </code>
 Test if a JSON matches a JSON type hint.
 
 Raises `TypeHintError` if the type hint is not a valid JSON type hint.
@@ -76,17 +76,17 @@ May raises `JSONError` if there is a bug in the handling of type hints
 ## Type hint utilities
 
 
-### <pre> normalize_json_tp(tp: TypeHint) -> TypeHint </pre>
+### <code> normalize_json_tp(tp: TypeHint) -> TypeHint </code>
 Normalize a JSON type hint to its preferred forms. Variable length `Tuple[T, ...]` are converted to `List[T]`, `Literal`s are merged when possible.
 
 Raises `TypeHintError` if the type hint is invalid for JSON
 
 
 
-### <pre> is_json_type_hint(tp: TypeHint) -> TypeHint </pre>
+### <code> is_json_type_hint(tp: TypeHint) -> TypeHint </code>
 Test if a type hint is valid in JSON context. Implemented by calling `normalize_json_tp()` and catching `TypeHintError`.
 
 
 
-### <pre> have_common_value(ltp: TypeHint, rtp: TypeHint) -> bool </pre>
+### <code> have_common_value(ltp: TypeHint, rtp: TypeHint) -> bool </code>
 Test if two JSON type hint share a common value, i.e. if there exists a value that satisfy both type hints.
