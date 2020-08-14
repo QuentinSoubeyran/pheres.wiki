@@ -32,7 +32,7 @@ Attributes:
 
 ## Type utilities
 
-### <code>typeof(obj: [JSONType](types)) -> </code>[`JSONValue`](types), [`JSONArray`](types), [`JSONObject`](types)</code>
+### <code>typeof(obj: [JSONType](types)) -> </code>[`JSONValue`](types), [`JSONArray`](types) or [`JSONObject`](types)</code>
 Return the type of a JSON object in python. This function return the actual type-hint object, so compare using the `is` operator.
 
 Raises `JSONTypeError` if the object is not a valid JSON type.
