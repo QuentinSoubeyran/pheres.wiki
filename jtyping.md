@@ -21,7 +21,7 @@ Error raised when a value or type-hint has cyclic references and that is not all
 
 ## Type utilities
 
-### <pre>typeof(obj: [JSONType](types) -> </pre> [`JSONValue`](types), [`JSONArray`](types) or [`JSONObject`](types)
+### <pre>typeof(obj: [JSONType](types) -> [`JSONValue`](types), [`JSONArray`](types), [`JSONObject`](types)</pre>
 Return the type of a JSON object in python. This function return the actual type-hint object, so compare using the `is` operator.
 
 Raises `JSONTypeError` if the object is not a valid JSON type
