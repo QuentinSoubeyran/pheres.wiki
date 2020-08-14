@@ -3,10 +3,10 @@ Types that are defined by Pheres
 ### `JSONValue = Union[None, bool, int, float, str]`
 Type for simple JSON values
 
-### `JSONArray = Union[Tuple["JSONType", ...], List["JSONType"]]`
+### `JSONArray = Union[Tuple[JSONType, ...], List[JSONType]]`
 Type for arrays in JSON. Supports both ython's `list` and `tuple`
 
-### `JSONObject = Union[Dict[str, "JSONType"], "JSONable"]`
+### `JSONObject = Union[Dict[str, JSONType], JSONable]`
 Type of JSON object in Python. Supports subclasses of `JSONable`, including virtual subclasses registered with `@jsonize`
 
 ### `JSONType = Union[JSONValue, JSONArray, JSONObject]`
