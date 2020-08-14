@@ -4,4 +4,4 @@
     - [jtyping](jtyping)
     - [decoder](decoder)
     - [jsonize](jsonize)
-- [Types](types)
+- [types](types)
