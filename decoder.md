@@ -28,7 +28,7 @@ jstring = """[
     },
     {
         "name": "second object",
-        "bool-key": False,
+        "bool-key": false,
         "nested-object": {
             "name": "a nested object"
         }
