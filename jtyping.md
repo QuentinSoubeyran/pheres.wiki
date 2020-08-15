@@ -78,7 +78,16 @@ May raises `JSONError` if there is a bug in the handling of type hints
 
 
 ## Type hint utilities
-Those functions process type hint object
+Those functions process type hint object. Type hint allowed in a JSON context are:
+
++ `None` (`NoneType`), `bool`, `int`, `float`, `str`
++ `Literal[]` only for `bool`, `int`, `str`
++ `Tuple[]`, both variable-length and fixed length
++ `List[]`
++ `Dict[str, T]` note the first type *must* be `str`
++ Any subclass or virtual subclass of `JSONable`
+
+Recursive type hints and nested type hints are supported. For instance, `JSONObject` is recursive.
 
 ### <code> normalize_json_tp(tp: TypeHint) -> TypeHint </code>
 Normalize a JSON type hint to its preferred forms. Variable length `Tuple[T, ...]` are converted to `List[T]`, `Literal`s are merged when possible.
