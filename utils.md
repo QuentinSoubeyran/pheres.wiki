@@ -58,7 +58,7 @@ If the key is not found, `default` is returned is specified, otherwise `JSONKeyE
 
 
 
-### <code>has(get(obj: Union[[JSONArray](types), [JSONObject](types)], key: Union[int, str, [FlatKey](types)]) -> bool </code>
+### <code>has(obj: Union[[JSONArray](types), [JSONObject](types)], key: Union[int, str, [FlatKey](types)]) -> bool </code>
 Test if a JSON object or array containes a (nested) key. Implemented by calling `get()` and catching `JSONKeyError`
 
 
