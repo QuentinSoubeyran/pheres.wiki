@@ -3,7 +3,8 @@ This page documents utilities for typing and type-checkin JSON
 # API
 
 ## Exceptions
-The following exceptions are defined
+Exceptions used in this category
+
 
 ### <code>JSONTypeError([JSONError](generic))</code>
 Error raised when there is a problem with types in Pheres, for instance when a value is not proper JSON
@@ -30,7 +31,10 @@ Attributes:
 
 
 
+
+
 ## Type utilities
+Those utilities provide introspection into the type of JSON object in python, as well as a typechecking utility.
 
 ### <code>typeof(obj: [JSONType](types)) -> </code>[`JSONValue`](types), [`JSONArray`](types) or [`JSONObject`](types)</code>
 Return the type of a JSON object in python. This function return the actual type-hint object, so compare using the `is` operator.
@@ -74,7 +78,7 @@ May raises `JSONError` if there is a bug in the handling of type hints
 
 
 ## Type hint utilities
-
+Those functions process type hint object
 
 ### <code> normalize_json_tp(tp: TypeHint) -> TypeHint </code>
 Normalize a JSON type hint to its preferred forms. Variable length `Tuple[T, ...]` are converted to `List[T]`, `Literal`s are merged when possible.

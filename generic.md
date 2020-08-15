@@ -2,7 +2,7 @@ Generic definitions in Pheres
 
 # API
 
-## Exception
+## Exceptions
 
 ### `JSONError(Exception)`
 This is the base exception in Pheres. All exception are subclasses of this exception.
