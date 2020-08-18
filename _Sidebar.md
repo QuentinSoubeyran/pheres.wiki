@@ -1,5 +1,5 @@
 - [Home](Home)
-- [Reference](generic)
+- [API Reference](generic)
     - [jtyping](jtyping)
     - [utils](utils)
     - [decoder](decoder)

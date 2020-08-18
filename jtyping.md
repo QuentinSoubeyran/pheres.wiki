@@ -1,4 +1,4 @@
-This page documents utilities for typing and type-checkin JSON
+This page documents utilities for typing and type-checking JSON
 
 # API
 
@@ -6,19 +6,19 @@ This page documents utilities for typing and type-checkin JSON
 Many part of  Pheres use type-hints (for instance, `typecheck()` below, `TypedJSONDecoder`, the `JSONable` interface ...). Type hint that are considered valid in a JSON context are:
 
 + `None` (`NoneType`), `bool`, `int`, `float`, `str`
-+ `Literal[]` only for `bool`, `int`, `str`
-+ `Tuple[]`, both variable-length and fixed length
-+ `List[]`
-+ `Dict[str, T]` note the first type *must* be `str`
++ `Literal[]` of `bool`, `int` or `str`
++ `Tuple[]` of valid JSON types, both variable-length and fixed length
++ `List[]` of valid JSON types
++ `Dict[str, T]` of valid JSON types. Note that the keys' type *must* be `str`
 + Any subclass or virtual subclass of `JSONable`
 
-If you want to use strings as type hint, also known as Forward References, you *must* register the type in Pheres using `register_foward_ref()` below. Note that JSONable classes are automatically registered upon creation.
+If you want to use strings as type hint, i.e. Forward References, you *must* register the type in Pheres using `register_foward_ref()` below. Note that JSONable classes are automatically registered upon creation.
 
 This is a technical limitation: to resolve forward references, the code needs the scope (technically, the `locals` and the `globals` variables) to resolve the foward reference in. However, type hint objects do not store a reference to the scope they were created in, so you must do the resolution manually.
 
 > We are looking for a solution to that. If you have one, we are interested
 
-Note that JSONType and JSONable are already registered. 
+Note that [`JSONType`](types) and [`JSONable`](jsonize) are already registered. 
 
 ### `register_forward_ref(name: str, type_: TypeHint)`
 Register a forward reference for use in Pheres code. The `name` is the string that replaces the type, and `type_` is the corresponding type.
