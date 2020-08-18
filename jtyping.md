@@ -2,6 +2,29 @@ This page documents utilities for typing and type-checkin JSON
 
 # API
 
+## Supported Types
+Many part of  Pheres use type-hints (for instance, `typecheck()` below, `TypedJSONDecoder`, the `JSONable` interface ...). Type hint that are considered valid in a JSON context are:
+
++ `None` (`NoneType`), `bool`, `int`, `float`, `str`
++ `Literal[]` only for `bool`, `int`, `str`
++ `Tuple[]`, both variable-length and fixed length
++ `List[]`
++ `Dict[str, T]` note the first type *must* be `str`
++ Any subclass or virtual subclass of `JSONable`
+
+If you want to use strings as type hint, also known as Forward References, you *must* register the type in Pheres using `register_foward_ref()` below. Note that JSONable classes are automatically registered upon creation.
+
+This is a technical limitation: to resolve forward references, the code needs the scope (technically, the `locals` and the `globals` variables) to resolve the foward reference in. However, type hint objects do not store a reference to the scope they were created in, so you must do the resolution manually.
+
+> We are looking for a solution to that. If you have one, we are interested
+
+Note that JSONType and JSONable are already registered. 
+
+### `register_forward_ref(name: str, type_: TypeHint)`
+Register a forward reference for use in Pheres code. The `name` is the string that replaces the type, and `type_` is the corresponding type.
+
+Raises `ValueError` if the name is already used
+
 ## Exceptions
 Exceptions used in this category
 
@@ -28,9 +51,6 @@ Attributes:
 + `obj` the object that triggered the error
 + `cycle` the cycle that was detected
 + `message` an explanation of the error
-
-
-
 
 
 ## Type utilities
@@ -78,14 +98,7 @@ May raises `JSONError` if there is a bug in the handling of type hints
 
 
 ## Type hint utilities
-Those functions process type hint object. Type hint allowed in a JSON context are:
-
-+ `None` (`NoneType`), `bool`, `int`, `float`, `str`
-+ `Literal[]` only for `bool`, `int`, `str`
-+ `Tuple[]`, both variable-length and fixed length
-+ `List[]`
-+ `Dict[str, T]` note the first type *must* be `str`
-+ Any subclass or virtual subclass of `JSONable`
+Those functions process type hint object.
 
 Recursive type hints and nested type hints are supported. For instance, `JSONObject` is recursive.
 
