@@ -47,7 +47,7 @@ First, we import necessary modules.
 Then, we parametrize a `TypedJSONDecoder` for the type we want to decode. This is done by indexing `TypedJSONDecoder` with a type-hint. The supported type-hints are defined in the [jtyping](jtyping#type-hint-utilities) category.
 
 Then, you simply used the parametrized `TypedJSONDecoder` in [`json.load()`](https://docs.python.org/3.9/library/json.html#json.load), as the `cls` argument (that is the class that is used to decode).
-As a short-hand, **parametriezd** `TypedJSONDecoder` have `load()` and `loads()` methods, that simply wraps their `json` counterpart but use the parametrized decoder by default.
+As a short-hand, **parametrized** `TypedJSONDecoder` have `load()` and `loads()` methods, that simply wraps their `json` counterpart but using the parametrized decoder by default.
 
 If the type-checking fails, the decoding process raises a `TypedJSONDecodeError` that tells what is wrong and were.
 
@@ -77,15 +77,15 @@ Method to call on the base class `TypedJSONDecoder` to produce a parametrized ve
 #### `load(fp, *, cls=None, object_hook=None, parse_float=None, parse_int=None, parse_constant=None, object_pairs_hook=None, **kw)`
 Overload of [`json.load()`](https://docs.python.org/3.9/library/json.html#json.load) that uses that decoder class by default.
 
-Raises `TypedJSONDecodeError` if a type doesn't match.
-Raises `JSONDecodeError` if the JSON is invalid
++ Raises `TypedJSONDecodeError` if a type doesn't match.
+9 Raises `JSONDecodeError` if the JSON is invalid
 
 **NOTE**: Only use on a parametrized `TypedJSONDecoder`
 
 #### `loads(fp, *, cls=None, object_hook=None, parse_float=None, parse_int=None, parse_constant=None, object_pairs_hook=None, **kw)`
 Overload of [`json.loads()`](https://docs.python.org/3.9/library/json.html#json.loads) that uses that decoder class by default.
 
-Raises `TypedJSONDecodeError` if a type doesn't match.
-Raises `JSONDecodeError` if the JSON is invalid
++ Raises `TypedJSONDecodeError` if a type doesn't match.
+9 Raises `JSONDecodeError` if the JSON is invalid
 
 **NOTE**: Only use on a parametrized `TypedJSONDecoder`
