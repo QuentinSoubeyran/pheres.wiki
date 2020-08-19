@@ -1,10 +1,10 @@
 This page documents the JSONable utility
 
 # Tutorial
-The `JSONable` API let's you make python classes easily serializable and deserializable to and from JSON format. The API somewhat ressembles the `dataclasses` buitlin module and is designed to work with it. A "JSONable" class is a class that has been declared as JSONable to pheres, either because it inherits from `pheres.JSONable` or because it was passed to the class decorator `pheres.jsonable`
+The `JSONable` API let's you make python classes easily serializable to and deserializable from the JSON format. The API somewhat ressembles the API of the `dataclasses` buitlin module and is designed to work with it. A "JSONable" class is a class that has been declared as JSONable to *Pheres*, either because it inherits from `pheres.JSONable` or because it was passed to the class decorator `pheres.jsonable`.
 
 ## Making your class JSONable
-The most important part is making your class JSONable. You have two options for that:
+You have two options for making a class JSONable:
 - make your class inherit from `pheres.JSONable`
 - pass your class to the class decorator `pheres.jsonable`
 
@@ -43,7 +43,7 @@ Both options do the same thing, and you can even use them both -- a class will o
 >
 > However, `pheres.JSONable` is an Abstract Base Class (see the buitlin module [`abc`](https://docs.python.org/3.9/library/abc.html)) so you will have a metaclass conflict if you use metaclasses. In that case, you can create a mixed metaclass, or you can use the `pheres.jsonable` class decorator.
 
-When creating a JSONable class, Pheres will look at the annotated attributes of the class (much like [`@dataclass`](https://docs.python.org/3.9/library/dataclasses.html?highlight=dataclasses#dataclasses.dataclass) does) and register them as **JSONized attributes** for that class. This means those attributes will be written to JSON when serializing and instance, and should be defined when deserializing from JSON.
+When creating a JSONable class, Pheres will look at the annotated attributes of the class (much like [`@dataclass`](https://docs.python.org/3.9/library/dataclasses.html?highlight=dataclasses#dataclasses.dataclass) does) and register them as **JSONized attributes** for that class. This means those attributes will be written to JSON when serializing an instance, and should be defined when deserializing from JSON.
 
 A key difference between `@dataclass` and `@jsonable` (or inheriting from `JSONable`) is that `@jsonable` will *always* look at the type-hint of the JSONized attributes, and use that as the type of the JSONized attribute. The type is used to correctly deserialize from JSON. See [jtyping]() for supported type-hints.
 
@@ -57,13 +57,141 @@ After the class has been processed, Pheres adds the following methods and attrib
     + else, it is a python object that represents a JSON
 - `Decoder` is a class attribute (e.g. stored on the class itself) that is a [`TypedJSONDecoder`](decoder) parametrized for that class
 
+To serialize to a file or string, you can use `pheres.JSONableEncoder` as the encoder for `json.dump()` and `json.dumps()`. The functions `pheres.dump()` and `pheres.dumps()` use this encoder by default.
+
 ## JSONable class conflict
-Pheres can deserialized arbitrary JSON and automatically find JSONable classes in it. To allow that, Pheres must be able to identify *the* JSONable class to deserialize to, without ambiguity. When a JSON object could correspond to more than one JSONable class, this is called a JSONable conflict. JSONable conflicts are not permitted.
+*Pheres* can deserialized arbitrary JSON and automatically find JSONable classes in it. To allow that, *Pheres* must be able to identify *the* JSONable class to deserialize to, without ambiguity. If a JSON object could correspond to more than one JSONable class, there is a JSONable conflict. JSONable conflicts are not permitted.
 
-To prevent conflicts, upon creating a new JSONable, Pheres checks that it can *never* conflict with any JSONable class that already exists. Conflicts are detected are class creation and are an error.
+To prevent conflicts, when creating a new JSONable Pheres checks that it *cannot* conflict with any JSONable class that already exists. Conflicts are found based on the classes' JSONized attributes names *and* types. If the types are incompatible, e.g. `str` and `int`, the value will differentiate the two classes and there is no conflict.
 
-Conflicts are determined based on the classes' JSONized attributes names *and* types. If the types are incompatible, e.g. `str` and `int`, the value will differentiate the two classes: there is no conflict.
+Conflicts are detected are class creation and cause an `JSONableError` to be raised. This early detection prevent erros further down the code.
+
+To fix class conflict is relatively easy. You can rename one required JSONized attribute, or add a key with a `Literal[]` type with a single string value (e.g. "type").
+
+## Selecting attributes
+*Pheres* can only JSONize attributes that have a type hint in the class definition. This allows for attributes that are not reflected in JSON. However, you might want to type hint some attributes without them being reflected in the JSON -- for instance, because you use a type checker.
+
+For those cases, `@jsonable` and `JSONable` have the `all_attrs` parameter, that is `True` by default. By passing a false value, *Pheres* will only JSONize selected attributes.
+
+```python
+@ph.jsonable(all_attrs=False)
+class PartialJSONable:
+    name : ph.JAttr[str]
+    value: ph.jattr(str)
+    number: typing.Annotated[int, ph.JSONAttr()]
+    _py_only: int # won't be
+
+# Syntax with inheritance
+class PartialJSONable2(ph.JSONable, all_attrs=False):
+    
+    pass
+```
+
+To select attributes, annotate them using the `typing.Annotated` type from the builtin typing module. One of the annotation values must be an instance of `pheres.JSONAttr`. As a short-hand, you can also:
++ use the type `pheres.JAttr[]`. It is an alias that will annotate the provided type
++ use the function `pheres.jattr()` that will build the type hint at runtime. This is not compatible with type-checkers
+
+## Default values
+If a JSONized attribute has a value in the class definition, this is used as the default value for the JSONized attribute. The default value can be a JSON value, or a callable without arguments that builds the default value.
+
+When serializing to JSON, attributes with a value equal to their default value are not included (unless `default_values` is True, see below).
+
+When deserializing from JSON, if a JSONized attribute is not found, it is given it's default value. Callable default value are called without arguments to get the default value. Values are deep-copied (this means you can use a mutable value such as `[]` without it being shared between instances).
+
+## Changing the name of the attribute in JSON
+The Annotation can also be used to change the name of the attribute in JSON, compared to python. The python name is always the one used in the class definition. The JSON key for the attribute can be changed with the `key` argument of `JSONAttr`. The function `jattr()` also supports the argument. `JAttr` does not.
+
+```python
+@ph.jsonable
+class Widget:
+    type_ : ph.jattr(str, key="type") # change the name in JSON
+```
+
+## Compatibility with the [`dataclasses`](https://docs.python.org/3.9/library/dataclasses.html) builtin module
+The JSONable API is fully compatible with `@dataclass`. If the default value of an attribute is a `dataclasses.Field`, the `default` or `default_factory` is retrieved. Attributes that are removed from the class, but were still defined as dataclass fields, are also properly retrieved.
 
 # API
 
 ## Exceptions
+
+### <code>JSONableError([JSONError](generic))</code>
+Exception raised when there is a problem with `JSONable` or `@jsonable`
+
+### `JAttrError(JSONableError)`
+Exception raised when a attribute is incorrectly JSONized
+
+## JSONable API
+
+### `JSONable` [Abstract Base Class](https://docs.python.org/3.9/library/abc.html), supporting arguments `(all_attrs=True)`
+### `@jsonable`
+### `@jsonable(all_attrs=True)`
+
+Inheriting from `JSONable` or using the class-decorator `@jsonable` have the same effect. The class inheriting from `JSONable` or passed to `@jsonable` is said to be a *JSONable class*.
+
+The new class is searched for type-hinted attributes.If `all_attrs` is True (the default), all type-hinted attributes are used. If `all_attrs` is False, only attributes type-hinted with `typing.Annotated`, with an annotation that is an instance of `JSONAttr`, are used.
+
+The attributes found must be type-hinted with valid JSON types (see [jtyping](jtyping) for supported type hints). Note that the class being created is available both as a type and as a ForwardRef (it is automatically registered as with [`register_forward_ref()`](jtyping) under the class' name). The attributes are then registered as the JSONized attributes of the class. Those attributes are serialiazed to JSON, and deserialized from JSON.
+
+JSONized attributes may define a default value in the class definition. The default value can be either a valid JSON, a callable without arguments, or a [`dataclasses.Field`](https://docs.python.org/3.9/library/dataclasses.html#dataclasses.Field) object. If it is a callable, the callable is called to get the default value. If it is a `Field`, the `default` or `default_factory` of the field is used as the default.
+
+When serializing to JSON, attribute with a value equal to the default are skipped. When deserializing from JSON, attributes with a default may be left out (and will take their default value).
+
+After all JSONized attributes have been found, and their type verified, the class is checked for conflict with all previoulsy created JSONable class. If a conflict is found (i.e., if a JSON could correspond to both class, taking into account keys' names and values' types), and the new class is not a subclass of the conflicting JSONable, a `JSONableError` is raised.
+
+The class inheriting from `JSONable` or passed to `@jsonable` **must** define an `__init__()` method accepting all JSONized attributes as keyword arguments. This is not checked, but used at deserialization time.
+
+After the JSONized attributes have been found and the class checked for conflicts, the following attributes and methods are added to the *class* object. The class object will be denoted `cls` below.
+
+#### `cls.Decoder` attribute
+This is a `TypedJSONDecoder` parametrized for the class. It can be used to deserialize instances of the class from JSON, as documented in [decoder](decoder).
+
+#### `cls.to_json(self, default_values=False)` method
+This method serializes an instance to a JSON object accepted by `json.dump`. Attributes which value is equal to the default are excluded, unless `default_values` is True.
+
+#### `cls.from_json(obj)` classmethod
+This classmethod can also be used to deserialize an instance of the class. It will guess what `obj` is, and how to handle it, using the following heuristic:
+    + if the passed argument has a `read` attribute, it is a file-like object
+    + if it is a subclass of `str` or `bytes`, it is a string-like
+    + else, it is a python object that represents a JSON
+
+> **NOTE**: currently, python object are encoded back to a string using `pheres.dumps()` and then decoded back to a class instance using the class' `Decoder` attribute.
+> This is because the code to type-check while deserializing an object has not been written yet.
+
+
+### `JSONAttr(key=None)`
+The class to annotate attributes with when `all_attrs` is False in `JSONable` or `@jsonable`. It can also be used to change the attribute's key in JSON from its python name by supplying the `key` argument.
+
+### `JAttr = Annotated[T, JSONAttr()]`
+Short-hand type aliase to select an attribute as JSONized when its name need not be changed
+
+### `jattr(tp, /, *, key: str = None)`
+Function that returns `Annotated[tp, JSONAttr(key)]` for a shorter notation. Not compatible with static type-checker because the value is created at runtime.
+
+
+
+## Serialization Utilities
+To serialize JSONable classes, *Pheres* provides the following utilities
+
+### <code>JSONableEncoder([json.JSONEncoder](https://docs.python.org/3.9/library/json.html#json.JSONEncoder))</code>
+Subclass of [`json.JSONEncoder`](https://docs.python.org/3.9/library/json.html#json.JSONEncoder) that supports encoding of JSONable classes through their `to_json()` method.
+
+### `dump(obj, fp, *, skipkeys=False, ensure_ascii=True, check_circular=True, allow_nan=True, cls=JSONableEncoder, indent=None, separators=None, default=None, sort_keys=False, **kw)`
+Wrapper for ['json.dump`](https://docs.python.org/3.9/library/json.html#json.dump) that uses `JSONableEncoder` as the default encoder.
+
+### `dumps(obj, *, skipkeys=False, ensure_ascii=True, check_circular=True, allow_nan=True, cls=JSONableEncoder, indent=None, separators=None, default=None, sort_keys=False, **kw)`
+Wrapper for [json.dumps'](https://docs.python.org/3.9/library/json.html#json.dumps) that uses `JSONableEncoder` as the default encoder.
+
+
+## Deserializing utilities
+To deserialize JSONable classes, *Pheres* provides the following utilities
+
+### `jsonable_hook(obj: dict) -> Union[dict, JSONable]`
+Object hook for [`json.load`](https://docs.python.org/3.9/library/json.html#json.load) that discovers all serialized instances of JSONable classes in the JSON and replace the dictionary by an instance of the JSONable class. This works wherever the instance is in the JSON.
+
+> **NOTE**: This is the reason why JSONable class are not allowed to conflict: the function must be able to find at most *one* JSONable class that could fit
+
+### `load(fp, *, cls=None, object_hook=jsonable_hook, parse_float=None, parse_int=None, parse_constant=None, object_pairs_hook=None, **kw)`
+Wrapper for [`json.load`](https://docs.python.org/3.9/library/json.html#json.load) that uses `jsonable_hook` as the default `object_hook`.
+
+### `loads(s, *, cls=None, object_hook=None, parse_float=None, parse_int=None, parse_constant=None, object_pairs_hook=None, **kw)`
+Wrapper for [`json.loads`](https://docs.python.org/3.9/library/json.html#json.loads) that uses `jsonable_hook` as the default `object_hook`.
