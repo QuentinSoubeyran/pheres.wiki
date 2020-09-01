@@ -1,7 +1,9 @@
 - [Home](Home)
+- Tutorials
+    - [JSONable classes](jsonable)
 - [API Reference](generic)
+    - [Types](types)
     - [jtyping](jtyping)
     - [utils](utils)
     - [decoder](decoder)
     - [jsonize](jsonize)
-- [Types](types)
