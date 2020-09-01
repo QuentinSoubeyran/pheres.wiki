@@ -23,7 +23,7 @@ Note that [`JSONType`](types) and [`JSONable`](jsonize) are already registered.
 ### `register_forward_ref(name: str, type_: TypeHint)`
 Register a forward reference for use in Pheres code. The `name` is the string that replaces the type, and `type_` is the corresponding type.
 
-Raises `ValueError` if the name is already used
+Raises `ForwardRefConflictError` if the name is already used
 
 ## Exceptions
 Exceptions used in this category
@@ -51,6 +51,15 @@ Attributes:
 + `obj` the object that triggered the error
 + `cycle` the cycle that was detected
 + `message` an explanation of the error
+
+### <code>ForwardRefConflictError([JSONError](generic))</code>
+Error raised when registering a ForwardRef causes a conflict
+
+Attributes:
++ `name` name under which the registration was attempted
++ `type_` type hint already registered under `name`
++ `new_type` type that was attempting registration under `name`
++ `message` explanation of the error
 
 
 ## Type utilities

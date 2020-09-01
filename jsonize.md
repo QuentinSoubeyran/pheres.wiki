@@ -171,8 +171,8 @@ Class to create annotation values that mark attributes as JSONized attributes. T
 ### `JAttr = Annotated[T, JSONAttr()]`
 Short-hand type alias to mark an attribute as JSONized when no further customization is needed. Compatible with type-checkers.
 
-### `jattr(tp, /, **kwargs)`
-Short-hand for `Annotated[tp, JSONAttr(**kwargs)]`. This is a function, so the value is only available at runtime. Type-checkers might not support this kind of type-hints.
+### `jattr(T, /, **kwargs)`
+Short-hand for `Annotated[T, JSONAttr(**kwargs)]`. This is a function, so the value is only available at runtime. Type-checkers might not support this kind of type-hints.
 
 
 
