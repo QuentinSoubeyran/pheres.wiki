@@ -95,17 +95,19 @@ To mark attributes, annotate them using the `typing.Annotated` type from the bui
 ## JSON-only attributes
 Conversely, you might want some attributes to only be present in the JSON serialization of your class. The most common use-case is to resolve JSONable conflicts.
 
-To make an attribute JSON-only, you need to annotate its type-hint with an instance of `pheres.JSONAttr` with a true value for the `json_only` argument. You can also use the `pheres.jattr` short-hand (see below).
+To make an attribute JSON-only, you need to annotate its type-hint with an instance of `pheres.JSONAttr`, passing `True` to the instance's `json_only` argument. You can also use the `pheres.jattr` short-hand (see below).
 
-Note that attributes that are `Literal` of a single value are by default JSON-only. The rational is that you know the value in python, so you don't need to load it from JSON. You can still force them to not be by passing `False` as the json_only argument.
+Note that attributes that are `Literal` of a single value are by default JSON-only. The rationale is that you know the value in python, so you don't need to load it from JSON. You can still force them to not JSON-only be by passing `False` as the `json_only` argument.
 
-JSON-only attribute must define a default, or be literals of a single value in which case the default is said value. The default is used for serialization only: the value found in JSON is not checked to be equal to the default. If you need to check for specific value(s), use a `Literal` type.
+JSON-only attribute must provide a default value. If the type hint is a `Literal` of a single value, the default is not required and the value of the `Literal` is the default.
+
+The default is used for serialization only: the value found in JSON is not checked to be equal to the default. If you need to check for specific value(s), use a `Literal` type.
 
 ```python
 @ph.jsonable
 class EmptyPython:
     """
-    JSONable class that don't contain any python attributes
+    JSONable class that doesn't contain any python attributes
     """
     type_: Literal["empty_python"] # JSON-only by default
     json_key: ph.jattr(Union[str, int], json_only=True) = 5 # marked as JSON-only
