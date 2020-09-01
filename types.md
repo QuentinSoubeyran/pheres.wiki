@@ -1,5 +1,8 @@
 Types that are defined by Pheres
 
+### `TypeHint = Union[type, type(Union), type(Type), type(List)]`
+Type of a type hint. It can be a class, or an instance of the special class in the `typing` builtin module
+
 ### `JSONValue = Union[None, bool, int, float, str]`
 Type for simple JSON values
 
