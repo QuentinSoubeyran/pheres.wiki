@@ -5,5 +5,5 @@
 - [API Reference](Common-API)
     - [Utilities](Utilities)
     - [JSON typing](JSON-typing)
-    - [`TypedJSONDecoder`](TypedJSONDecoder)
+    - [TypedJSONDecoder](TypedJSONDecoder)
     - [JSONable API](JSONable)
