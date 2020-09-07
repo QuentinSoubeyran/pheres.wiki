@@ -1,6 +1,6 @@
-The `JSONable` API let's you make python classes easily serializable to and deserializable from the JSON format. The API somewhat ressembles the API of the `dataclasses` buitlin module and is designed to work with it. A "JSONable" class is a class that has been declared as JSONable to *Pheres*, either because it inherits from `pheres.JSONable` or because it was passed to the class decorator `@pheres.jsonable`.
+The [`JSONable` API](JSONable) let's you easily make your python classes serializable to and deserializable from the JSON format. The API somewhat ressembles the API of the [`dataclasses`](https://docs.python.org/3/library/dataclasses.html) buitlin module. A "JSONable" class is a class that has been declared as JSONable to *Pheres*, either because it inherits from `pheres.JSONable` or because it was passed to the class decorator `@pheres.jsonable`.
 
-## Making your class JSONable
+# Making your class JSONable
 You have two options for making a class JSONable:
 - make your class inherit from `pheres.JSONable`
 - pass your class to the class decorator `@pheres.jsonable`
@@ -58,7 +58,7 @@ After the class has been processed, Pheres adds the following methods and attrib
 
 To serialize to a file or string, you can use `pheres.JSONableEncoder` as the encoder for `json.dump()` and `json.dumps()`. The functions `pheres.dump()` and `pheres.dumps()` use this encoder by default.
 
-## JSONable class conflict
+# JSONable class conflict
 *Pheres* can deserialized arbitrary JSON and automatically find JSONable classes in it. To allow that, *Pheres* must be able to identify *the* JSONable class to deserialize to, without ambiguity. If a JSON object could correspond to more than one JSONable class, there is a JSONable conflict. JSONable conflicts are not permitted.
 
 To prevent conflicts, when creating a new JSONable, *Pheres* checks that it does not conflict with any existing JSONable class. Conflicts are found based on the classes' JSONized attributes names *and* types. If the types are incompatible, e.g. `str` and `int`, the value will differentiate the two classes and there is no conflict.
@@ -67,7 +67,7 @@ Conflicts are detected at class creation and cause a `JSONableError` to be raise
 
 Fixing class conflict is relatively easy. You can rename one required JSONized attribute, or add a key (e.g. "type") with a `Literal[]` type with a single string value (e.g. the name of your class). Those attributes are *json-only* by default and won't clutter your class in python.
 
-## Python-only attributes
+# Python-only attributes
 *Pheres* can only JSONize attributes that have a type hint in the class definition. You can remove an attribute from the JSON serialization by not type-hinting it.
 
 However, you might want to type hint some attributes without them being reflected in the JSON -- for instance, because you use a type checker, or because you use `@dataclass`. For those cases, `@jsonable` and `JSONable` support the `all_attrs` argument, that is `True` by default. By setting ig to `False`, *Pheres* will only JSONize attributes that have been marked.
@@ -89,7 +89,7 @@ To mark attributes, annotate them using the `typing.Annotated` type from the bui
 + use the type `pheres.JAttr[]`. It is an alias that will annotate the provided type hint
 + use the function `pheres.jattr()` that will build the type hint at runtime. This might be incompatible with type-checkers
 
-## JSON-only attributes
+# JSON-only attributes
 Conversely, you might want some attributes to only be present in the JSON serialization of your class. The most common use-case is to resolve JSONable conflicts.
 
 To make an attribute JSON-only, you need to annotate its type-hint with an instance of `pheres.JSONAttr`, passing `True` to the instance's `json_only` argument. You can also use the `pheres.jattr` short-hand (see below).
@@ -116,14 +116,14 @@ class NotEmpty:
 
 If you use `@dataclass` on a JSONable class with JSON-only attribute, `@jsonable` must be the inner-most decorator, because it removes the attributes from the class' annotation and dictionary -- so `@dataclass` doesn't include them in the `__init__` method. You will get a `JSONableError` if you get the order wrong.
 
-## Default values
+# Default values
 If a JSONized attribute has a value in the class definition, this is used as the default value for the JSONized attribute. The default value can be a JSON value, or a callable without arguments that builds the default value.
 
 When serializing to JSON, attributes with a value equal to their default value are not included (unless `default_values` is True, see below).
 
 When deserializing from JSON, if a JSONized attribute is not found, it is given it's default value. Callable default value are called without arguments to get the default value. Values are deep-copied (this means you can use a mutable value such as the empty list `[]` without it being shared between instances).
 
-## Changing the name of the attribute in JSON
+# Changing the name of the attribute in JSON
 The Annotation can also be used to change the name of the attribute in JSON, compared to python. The python name is always the one used in the class definition. The JSON key for the attribute can be changed with the `key` argument of `JSONAttr`. The function `jattr()` also supports the argument. `JAttr` does not.
 
 ```python
