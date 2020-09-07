@@ -1,5 +1,13 @@
 Welcome to the Pheres wiki!
 
-This wiki is split in categories (see sidebar). Those categories loosely follow the submodules found in pheres. Note that pheres' submodules are *not* intended to be imported: just `import pheres` and use it directly.
+This wiki is split in categories (see sidebar):
 
-Tutorials, when needed, are included in the category documentation.
+- **Home** This home page
+- **Tutorials**
+    - **[Typed JSON decoding](Typed-JSON-decoding)** How to decode JSON while typechecking values
+    - **[JSONable Classes](JSONable-Classes)** Tutorial on JSONable classes
+- **[API Reference](Common-API)** API documentation, and common parts of the API
+    - **[Utilities](Utilities)** Miscellaneous utilities 
+    - **[JSON typing](JSON-typing)** Inspecting and validating types and type hints for JSON
+    - **[TypedJSONDecoder](TypedJSONDecoder)** API to decode JSON while typechecking values
+    - **[JSONable API](JSONable)**
