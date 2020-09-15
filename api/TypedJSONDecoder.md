@@ -5,7 +5,7 @@ This page documents the `TypedJSONDecoder` API. See also the [tutorial](Typed-JS
 ### <code> TypedJSONDecodeError([JSONError](Common-API), [JSONDecodeError](https://docs.python.org/3/library/json.html#json.JSONDecodeError)) </code>
 Exception raised when a value does not type-check during JSON decoding
 
-# Classes
+# API
 
 ### <code> TypedJSONDecoder([ABC](https://docs.python.org/3/library/abc.html#abc.ABC), [JSONDecoder](https://docs.python.org/3/library/json.html#json.JSONDecoder)) </code>
 Suclass of `JSONDecoder` that is typed. To type it, index the class with a type hint, like for actual type hint, e.g. `TypedJSONDecoder[Dict[str, Dict[str, int]]]` can decode JSON object of JSON object of int.
@@ -31,3 +31,10 @@ Overload of [`json.loads()`](https://docs.python.org/3/library/json.html#json.lo
 9 Raises `JSONDecodeError` if the JSON is invalid
 
 **NOTE**: Only use on a parametrized `TypedJSONDecoder`
+
+### <code>deserialize(obj: [JSONObject](JSON-typing), type_hint: [TypeHint](Common-API)) -> [JSONObject](JSON-typing)</code>
+Function to deserialize a python object to a specific JSON type hint: if jsonable classes are included in the type hint, their serialization is replaced by an actual instance.
+This is the sole use of that function, since type-checking can be done with [`typecheck()`](JSON-typing) and if there are not jsonable classes, the returned value is equal to `obj`.
+
+Raises `TypeHintError` if the type hint is invalid
+Raises `TypedJSONDecodeError` if the object does not typecheck against the type hint

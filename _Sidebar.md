@@ -1,9 +1,9 @@
 - [Home](Home)
 - Tutorials
     - [Typed JSON decoding](Typed-JSON-decoding)
-    - [JSONable Classes](JSONable-Classes)
+    - [JSONable Classes](Jsonable-classes)
 - [API Reference](Common-API)
     - [Utilities](Utilities)
     - [JSON typing](JSON-typing)
     - [TypedJSONDecoder](TypedJSONDecoder)
-    - [JSONable API](JSONable)
+    - [JSONable API](Jsonable-API)

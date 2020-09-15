@@ -4,23 +4,23 @@ This page documents utilities for typing and type-checking JSON.
 
 *Pheres* uses type hints (see [PEP 484](https://www.python.org/dev/peps/pep-0484), [PEP 526](https://www.python.org/dev/peps/pep-0526/) and [PEP 586](https://www.python.org/dev/peps/pep-0586/), as well as the [typing](https://docs.python.org/3/library/typing.html) module) to specify types. When *Pheres* needs to know the type of a value, it asks for a type hint.
 
-In particular, type hints are used to specify the expected types of values read from JSON (e.g. in `typecheck()`, [`TypedJSONDecoder`](TypedJSONDecoder) and in the [`JSONable`](JSONable) API). As very few python types are valid in JSON, only the following types are supported:
+In particular, type hints are used to specify the expected types of values read from JSON (e.g. in `typecheck()`, [`TypedJSONDecoder`](TypedJSONDecoder) and in the [Jsonable API](Jsonable-API)). As very few python types are valid in JSON, only the following types are supported:
 
 + `None` (`NoneType`), `bool`, `int`, `float`, `str`
 + <code>[Literal](https://docs.python.org/3/library/typing.html#typing.Literal)[]</code> of `bool`, `int` or `str`
 + <code>[Tuple](https://docs.python.org/3/library/typing.html#typing.Tuple)[]</code> of valid JSON types, both variable-length and fixed length
 + <code>[List](https://docs.python.org/3/library/typing.html#typing.List)[]</code> of valid JSON types
 + <code>[Dict](https://docs.python.org/3/library/typing.html#typing.Dict)[str, T]</code> of valid JSON types. Note that the keys' type *must* be `str`
-+ Any subclass or virtual subclass of `JSONable`
++ Any class decorated with [`@jsonable`](Jsonable-API)
 
-If you want to [Forward References](https://docs.python.org/3/library/typing.html#typing.ForwardRef) in *Pheres* (i.e. use strings in place of type hints), you *must* register the type in Pheres using the `register_foward_ref()` function. Note that JSONable classes are automatically registered upon creation.
+If you want to [Forward References](https://docs.python.org/3/library/typing.html#typing.ForwardRef) in *Pheres* (i.e. use strings in place of type hints), you *must* register the type in Pheres using the `register_foward_ref()` function. Note that jsonable classes are automatically registered upon creation.
 
-This is a technical limitation: to resolve forward references, the code needs the scope (technically, the `locals` and the `globals` namespaces) in which to resolve the foward reference. However, type hint objects do not store a reference to the scope they were created in, so you must provide the resolution manually.
+This is a technical limitation: to resolve forward references, the code needs the scope (technically, the `locals` and `globals` namespaces) in which to resolve the foward reference. However, type hint objects do not store a reference to the scope they were created in, so the resolution cannot be done automatically. You must provide the resolution manually.
 
-> We are looking for a solution to that. If you have one, we are interested
+> If you have a solution to that, feel free to submit it !
 
 > **NOTE**
-> [`JSONType`](JSON-typing) and [`JSONable`](JSONable) are already registered under the same name
+> [`JSONType`](JSON-typing) and [`JSONable`](Jsonable-API) are already registered under their name
 
 # Type Aliases
 
@@ -112,15 +112,15 @@ Test if the value is a JSON number.
 
 
 ### <code>is_value(obj: JSONType) -> bool </code>
-Test if the value is a JSON value. Equivalent to `typeof(obj) is JSONValue`
+Test if the value is a JSON value. Equivalent to `typeof(obj) is JSONValue`, catches `JSONTypeError`
 
 
 ### <code>is_array(obj: JSONType) -> bool </code>
-Test if the value is a JSON array. The test is shallow (values inside the array are not tested). Equivalent to `typeof(obj) is JSONArray`
+Test if the value is a JSON array. The test is shallow (values inside the array are not tested). Equivalent to `typeof(obj) is JSONArray`, catches `JSONTypeError`
 
 
 ### <code>is_object(obj: JSONType) -> bool </code>
-Test if the value is a JSON object. The test is shallow (values inside the dictionary are not tested). Equivalent to `typeof(obj) is JSONObject`
+Test if the value is a JSON object. The test is shallow (values inside the dictionary are not tested). Equivalent to `typeof(obj) is JSONObject`, catches `JSONTypeError`
 
 
 
