@@ -5,9 +5,9 @@ This wiki is split in categories (see sidebar):
 - **Home** This home page
 - **Tutorials**
     - **[Typed JSON decoding](Typed-JSON-decoding)** How to decode JSON while typechecking values
-    - **[JSONable Classes](JSONable-Classes)** Tutorial on JSONable classes
+    - **[Jsonable classes](Jsonable-classes)** Tutorial on JSONable classes
 - **[API Reference](Common-API)** API documentation, and common parts of the API
     - **[Utilities](Utilities)** Miscellaneous utilities 
     - **[JSON typing](JSON-typing)** Inspecting and validating types and type hints for JSON
     - **[TypedJSONDecoder](TypedJSONDecoder)** API to decode JSON while typechecking values
-    - **[JSONable API](JSONable)**
+    - **[Jsonable API](Jsonable-API)**
