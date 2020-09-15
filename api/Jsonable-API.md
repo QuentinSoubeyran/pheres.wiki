@@ -58,9 +58,9 @@ This is a `TypedJSONDecoder` parametrized for the class. It can be used to deser
 
 #### `cls.from_json(obj)` classmethod
 This classmethod can also be used to deserialize an instance of the class. It will guess what `obj` is, and how to handle it, using the following heuristic:
-    + if the passed argument has a `read` attribute, it is a file-like object
-    + if it is a subclass of `str` or `bytes`, it is a string-like
-    + else, it is a python object that represents a JSON
++ if the passed argument has a `read` attribute, it is a file-like object
++ if it is a subclass of `str` or `bytes`, it is a string-like
++ else, it is a python object that represents a JSON
 
 > *NOTE* since `str` object are always assumed to be string version of JSON, you cannot decode a str-jsonable value from a Python object (e.g. `"string"`). It must be a string representing a JSON string, so double-quoted (e.g. `'"string"'`)
 
