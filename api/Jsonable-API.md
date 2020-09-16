@@ -19,61 +19,62 @@ Class decorator to make a class jsonable. The form without arguments is equivale
 
 In the following descriptions, `T`, `U` etc. describe types.
 
-> #### **jsonable value**
-> + `@jsonable[T]` (if no other form fits)
-> + `@jsonable.Value[T]`
->
-> Class decorated with these forms become **jsonable value**. They serialize (and deserialize) to a single JSON value. The type above in the form must be a type-hint valid for a JSON value: `None`, `bool`, `int`, `float`, `str`, or [`Union`](https://docs.python.org/3/library/typing.html#typing.Union) or [`Literal`](https://docs.python.org/3/library/typing.html#typing.Literal) thereof. In particular, [`Tuple`](https://docs.python.org/3/library/typing.html#typing.Tuple), [`List`](https://docs.python.org/3/library/typing.html#typing.List) and [`Dict`](https://docs.python.org/3/library/typing.html#typing.Dict) are not allowed (see **jsonable array** and **jsonable object**)
-> 
-> The class *must* implement an `__init__` method accepting the decoded json value as sole argument to be deserializable from JSON. That is, `self.__init__(value)` must be a valid signature of the class `__init__`.
-> 
-> Similarly, the class *must* implement a method `to_json(self) -> JSONValue` that return a python `None`, `bool`, `int`, `float` or `str` representing the class in JSON. This is because *pheres* cannot guess the value of the class, contrary to what it does with jsonable class and their attributes.
+#### **jsonable value**
++ `@jsonable[T]` (if no other form fits)
++ `@jsonable.Value[T]`
+Class decorated with these forms become **jsonable value**. They serialize (and deserialize) to a single JSON value. The type above in the form must be a type-hint valid for a JSON value: `None`, `bool`, `int`, `float`, `str`, or [`Union`](https://docs.python.org/3/library/typing.html#typing.Union) or [`Literal`](https://docs.python.org/3/library/typing.html#typing.Literal) thereof. In particular, [`Tuple`](https://docs.python.org/3/library/typing.html#typing.Tuple), [`List`](https://docs.python.org/3/library/typing.html#typing.List) and [`Dict`](https://docs.python.org/3/library/typing.html#typing.Dict) are not allowed (see **jsonable array** and **jsonable object**)
+
+The class *must* implement an `__init__` method accepting the decoded json value as sole argument to be deserializable from JSON. That is, `self.__init__(value)` must be a valid signature of the class `__init__`.
+
+Similarly, the class *must* implement a method `to_json(self) -> JSONValue` that return a python `None`, `bool`, `int`, `float` or `str` representing the class in JSON. This is because *pheres* cannot guess the value of the class, contrary to what it does with jsonable class and their attributes.
 
 
-> #### **jsonable array**
-> + `@jsonable[T, ...]` (with a literal ellipsis)
-> + `@jsonable[T, U, [...]]` (two or more types)
-> + `@jsonable[Tuple[T, ...]]` (fixed length tuple)
-> + `@jsonable[Tuple[T, U, [...]]]` (variable-length tuple)
-> + `@jsonable[List[T]]`
-> + `@jsonable.Array[]` (same syntax as [`Tuple`](https://docs.python.org/3/library/typing.html#typing.Tuple))
->
-> Class decorated with these forms become **jsonable array**. They serialize (and deserialize) to a JSON array. The types above must be type-hints valid for JSON.
-> 
-> The class *must* implement an `__init__` method accepting the decoded json values as arguments to be deserializable from JSON. That is, `self.__init__(*array)` must be a valid signature of the class `__init__`. In the case of a fixed-size jsonable array, it is possible to explicitely name each components (as in `self.__init__(a, b, c)`). For variable-length array, only the variable form of `self.__init__(*array)` can accept arbitrary-length arrays.
-> 
-> Similarly, the class *must* implement a method `to_json(self) -> JSONArray` that return a python `list` or `tuple` representing the class in JSON. This is because *pheres* cannot guess the value of the class, contrary to what it does with jsonable class and their attributes.
+#### **jsonable array**
++ `@jsonable[T, ...]` (with a literal ellipsis)
++ `@jsonable[T, U, [...]]` (two or more types)
++ `@jsonable[Tuple[T, ...]]` (fixed length tuple)
++ `@jsonable[Tuple[T, U, [...]]]` (variable-length tuple)
++ `@jsonable[List[T]]`
++ `@jsonable.Array[]` (same syntax as [`Tuple`](https://docs.python.org/3/library/typing.html#typing.Tuple))
+
+Class decorated with these forms become **jsonable array**. They serialize (and deserialize) to a JSON array. The types above must be type-hints valid for JSON.
+
+The class *must* implement an `__init__` method accepting the decoded json values as arguments to be deserializable from JSON. That is, `self.__init__(*array)` must be a valid signature of the class `__init__`. In the case of a fixed-size jsonable array, it is possible to explicitely name each components (as in `self.__init__(a, b, c)`). For variable-length array, only the variable form of `self.__init__(*array)` can accept arbitrary-length arrays.
+
+Similarly, the class *must* implement a method `to_json(self) -> JSONArray` that return a python `list` or `tuple` representing the class in JSON. This is because *pheres* cannot guess the value of the class, contrary to what it does with jsonable class and their attributes.
 
 
-> #### **jsonable object**
-> + `@jsonable[Dict[str, T]]`
-> + `@jsonable.Object[T]`
->
-> Class annotated with these forms become **jsonable object**. They serialize (and deserialize) to a JSON object with an arbitrary number of key-value pairs. The types above must be type-hints valid for JSON.
->
-> The class *must* implement an `__init__` method accepting the decoded json object as argument. That is, `self.__init__(obj)` must be a valid signature of `__init__`, where `obj` is a python `dict`.
->
-> Similarly, the class *must* implement a method `to_json(self) -> Dict[str, T]` that returns a python `dict` representing the class in JSON. This is because *pheres* cannot guess the value of the class, contrary to what it does with jsonable class and their attributes.
+#### **jsonable object**
++ `@jsonable[Dict[str, T]]`
++ `@jsonable.Object[T]`
+Class annotated with these forms become **jsonable object**. They serialize (and deserialize) to a JSON object with an arbitrary number of key-value pairs. The types above must be type-hints valid for JSON.
 
-> #### **jsonable class**
-> `@jsonable`
-> `@jsonable(all_attrs=True)`
->
-> Class annotated with these forms become **jsonable class**. The key-value pair of the class in JSON are specified with class attributes and type hints. This is similar to how the [`dataclasses`](https://docs.python.org/3/library/dataclasses.html#dataclasses) module works.
-> 
-> The class is searched for type-hinted attributes. If `all_attrs` is `True` in the decorator (the default), all type-hinted attributes are used. If `all_attrs` is False, only attributes type-hinted with `typing.Annotated`, where an annotation is an instance of `JSONAttr`, are used. See also below for short-hand form to provide such annotations.
-> 
-> The attributes found must be type-hinted with valid JSON types (see [JSON typing](JSON-typing) for supported type hints). Note that the class being created is available both as a type and as a ForwardRef (it is automatically registered as with [`register_forward_ref()`](JSON-typing) under the class' name). The attributes are then registered as the jsonized attributes of the class. Those attributes are serialized to JSON, and deserialized from JSON.
-> 
-> Jsonized attributes may define a default value in the class definition. The default value can be either a valid JSON, a callable without arguments, or a [`dataclasses.Field`](https://docs.python.org/3/library/dataclasses.html#dataclasses.Field) object. If it is a callable, the callable is called to get the default value when deserialiazing an instance. If it is a `Field`, the `default` or `default_factory` of the field is used as the default. To get the default value when needed, callable are called each time, and values are deep-copied. This means mutable default values are safe.
-> 
-> jsonized attributes behavior may be further controlled by annotating them with a `JSONAttr` instance. In particular, some attributes can be declared as *json-only*: they are only found in the JSON serialization of the instances. By default, *`Literal`s of a single value are json-only attributes*. This is intended as a quick way to solve conflicts.
-> json-only attributes are removed from the class' annotations and dictionary (if they have a default value). If the class is also a `@dataclass`, the `@jsonable` decorator must be used before the `@dataclass` decorator (it must be closer to the class definition). An error is raised if this is not the case, because the `__init__()` method generated by `@dataclass` would include json-only attributes that should not exist in python.
-> 
-> After all jsonized attributes have been found, and their type verified, the class is checked for conflict with all previoulsy created jsonable class. If a conflict is found (i.e., if a JSON could correspond to both class, taking into account their jsonized attributes name and types), and the new class is not a subclass of the conflicting jsonable, a `JSONableError` is raised.
-> 
-> The class **must** define an `__init__()` method accepting all jsonized attributes as keyword arguments. This is not checked, but used at deserialization time. `@dataclass` can automatically provide such an `__init__` method.
+The class *must* implement an `__init__` method accepting the decoded json object as argument. That is, `self.__init__(obj)` must be a valid signature of `__init__`, where `obj` is a python `dict`.
 
+Similarly, the class *must* implement a method `to_json(self) -> Dict[str, T]` that returns a python `dict` representing the class in JSON. This is because *pheres* cannot guess the value of the class, contrary to what it does with jsonable class and their attributes.
+
+#### **jsonable class**
+`@jsonable`
+`@jsonable(all_attrs=True)`
+
+Class annotated with these forms become **jsonable class**. The key-value pair of the class in JSON are specified with class attributes and type hints. This is similar to how the [`dataclasses`](https://docs.python.org/3/library/dataclasses.html#dataclasses) module works.
+
+The class is searched for type-hinted attributes. If `all_attrs` is `True` in the decorator (the default), all type-hinted attributes are used. If `all_attrs` is False, only attributes type-hinted with `typing.Annotated`, where an annotation is an instance of `JSONAttr`, are used. See also below for short-hand form to provide such annotations.
+
+The attributes found must be type-hinted with valid JSON types (see [JSON typing](JSON-typing) for supported type hints). Note that the class being created is available both as a type and as a ForwardRef (it is automatically registered as with [`register_forward_ref()`](JSON-typing) under the class' name). The attributes are then registered as the jsonized attributes of the class. Those attributes are serialized to JSON, and deserialized from JSON.
+
+Jsonized attributes may define a default value in the class definition. The default value can be either a valid JSON, a callable without arguments, or a [`dataclasses.Field`](https://docs.python.org/3/library/dataclasses.html#dataclasses.Field) object. If it is a callable, the callable is called to get the default value when deserialiazing an instance. If it is a `Field`, the `default` or `default_factory` of the field is used as the default. To get the default value when needed, callable are called each time, and values are deep-copied. This means mutable default values are safe.
+
+jsonized attributes behavior may be further controlled by annotating them with a `JSONAttr` instance. In particular, some attributes can be declared as *json-only*: they are only found in the JSON serialization of the instances. By default, *`Literal`s of a single value are json-only attributes*. This is intended as a quick way to solve conflicts.
+json-only attributes are removed from the class' annotations and dictionary (if they have a default value).
+
+> If the class is also a `@dataclass`, the `@jsonable` decorator must be used before the `@dataclass` decorator (it must be closer to the class definition). An error is raised if this is not the case, because the `__init__()` method generated by `@dataclass` would include json-only attributes that should not exist in python.
+
+After all jsonized attributes have been found, and their type verified, the class is checked for conflict with all previoulsy created jsonable class. If a conflict is found (i.e., if a JSON could correspond to both class, taking into account their jsonized attributes name and types), and the new class is not a subclass of the conflicting jsonable, a `JSONableError` is raised.
+
+The class **must** define an `__init__()` method accepting all jsonized attributes as keyword arguments. This is not checked, but used at deserialization time. `@dataclass` can automatically provide such an `__init__` method.
+
+---
 
 The `@jsonable` decorator adds the following attributes and methods to the decorated class (denoted as `cls` below) if there are not already defined by the class itself (parent classes are ignored):
 
