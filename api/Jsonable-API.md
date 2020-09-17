@@ -19,7 +19,9 @@ Class decorator to make a class jsonable. The form without arguments is equivale
 
 In the following descriptions, `T`, `U` etc. describe types.
 
-#### **jsonable value**
+---
+
+### **jsonable value**
 + `@jsonable[T]` (if no other form fits)
 + `@jsonable.Value[T]`
 Class decorated with these forms become **jsonable value**. They serialize (and deserialize) to a single JSON value. The type above in the form must be a type-hint valid for a JSON value: `None`, `bool`, `int`, `float`, `str`, or [`Union`](https://docs.python.org/3/library/typing.html#typing.Union) or [`Literal`](https://docs.python.org/3/library/typing.html#typing.Literal) thereof. In particular, [`Tuple`](https://docs.python.org/3/library/typing.html#typing.Tuple), [`List`](https://docs.python.org/3/library/typing.html#typing.List) and [`Dict`](https://docs.python.org/3/library/typing.html#typing.Dict) are not allowed (see **jsonable array** and **jsonable object**)
@@ -28,8 +30,9 @@ The class *must* implement an `__init__` method accepting the decoded json value
 
 Similarly, the class *must* implement a method `to_json(self) -> JSONValue` that return a python `None`, `bool`, `int`, `float` or `str` representing the class in JSON. This is because *pheres* cannot guess the value of the class, contrary to what it does with jsonable class and their attributes.
 
+---
 
-#### **jsonable array**
+### **jsonable array**
 + `@jsonable[T, ...]` (with a literal ellipsis)
 + `@jsonable[T, U, [...]]` (two or more types)
 + `@jsonable[Tuple[T, ...]]` (fixed length tuple)
@@ -43,8 +46,9 @@ The class *must* implement an `__init__` method accepting the decoded json value
 
 Similarly, the class *must* implement a method `to_json(self) -> JSONArray` that return a python `list` or `tuple` representing the class in JSON. This is because *pheres* cannot guess the value of the class, contrary to what it does with jsonable class and their attributes.
 
+---
 
-#### **jsonable object**
+### **jsonable object**
 + `@jsonable[Dict[str, T]]`
 + `@jsonable.Object[T]`
 Class annotated with these forms become **jsonable object**. They serialize (and deserialize) to a JSON object with an arbitrary number of key-value pairs. The types above must be type-hints valid for JSON.
@@ -53,7 +57,9 @@ The class *must* implement an `__init__` method accepting the decoded json objec
 
 Similarly, the class *must* implement a method `to_json(self) -> Dict[str, T]` that returns a python `dict` representing the class in JSON. This is because *pheres* cannot guess the value of the class, contrary to what it does with jsonable class and their attributes.
 
-#### **jsonable class**
+---
+
+### **jsonable class**
 `@jsonable`
 `@jsonable(all_attrs=True)`
 
