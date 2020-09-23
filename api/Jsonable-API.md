@@ -11,13 +11,45 @@ Exception raised when a attribute is incorrectly jsonized
 # JSONable API
 
 ### `@jsonable`
-### `@jsonable.Value`
-### `@jsonable.Array`
-### `@jsonable.Object`
+### `@jsonable(all_attrs=True, after=None)`
+### `@jsonable[T](after=None)`
+### `@jsonable.Value[T](after=None)`
+### `@jsonable.Array[T](after=None)`
+### `@jsonable.Object[T](after=None)`
 
-Class decorator to make a class jsonable. The form without arguments is equivalent to `@jsonable()`. There are four different usage, that make **jsonable values**, **jsonable arrays**, **jsonable objects** and **jsonable classes**.
+Class decorator to make a class jsonable, by adding members (see below) in-place to the class.
 
-In the following descriptions, `T`, `U` etc. describe types.
+There are two different syntax, with and without a type parametrization. Decorator arguments are provided after the type parametrization, if any. This decorator can make **jsonable values**, **jsonable arrays**, **jsonable objects** and **jsonable classes**, depending on the form used.
+
+The following arguments are shared between all use of the decorator:
++ `after` (`Union[str, Iterable[str]]`): name or names of forward reference . Cause the jsonable class to be modified and registered after the names have been registered with `register_forward_ref`. This allows to use ForwardRef for type-hints or jsonables created after the class in the jsonable definition.
+
+> **Note**: The FowardRef used at the top-level of the class type-hints must be defined in the class module so that `typing.get_type_hints` can find them. For `Pheres` types, you can use `from pheres.json_types import *` to get them all.
+
+> **Note**: Delayed jsonable are still immediately registered with `register_foward_ref`.
+
+The `@jsonable` decorator adds the following members to the decorated class (denoted as `cls` below) in-place, if there are not already defined by the class itself (parent classes are ignored):
+
+#### `cls.Decoder` attribute
+This is a `TypedJSONDecoder` parametrized for the class. It can be used to deserialize instances of the class from JSON (see the [tutorial](Typed-JSON-decoding).
+
+#### `cls.from_json(obj)` classmethod
+This classmethod can also be used to deserialize an instance of the class. It will guess what `obj` is, and how to handle it, using the following heuristic:
++ if the passed argument has a `read` attribute, it is a file-like object
++ if it is a subclass of `str` or `bytes`, it is a string-like
++ else, it is a python object that represents a JSON
+
+> *NOTE* since `str` object are always assumed to be string version of JSON, you cannot decode a str-jsonable value from a Python object (e.g. `"string"`). It must be a string representing a JSON string, so double-quoted (e.g. `'"string"'`)
+
+#### `cls.to_json(self, with_defaults=False)` method, only added on jsonable classes
+This method serializes an instance to a JSON object accepted by `json.dump`. Attributes which value is equal to the default are excluded, unless `with_defaults` is True.
+For jsonable values, arrays or object, the decorator add a stub method that raises a `NotImplementedError`
+
+#### `cls.conflict_with(other)` method
+Test if this jsonable class conflicts with another, that is if a JSON could corresponds to both.
+
+
+The different form of the decorator are documneted below. In the following descriptions, `T`, `U` etc. describe types.
 
 ---
 
@@ -34,9 +66,9 @@ Similarly, the class *must* implement a method `to_json(self) -> JSONValue` that
 
 ### **jsonable array**
 + `@jsonable[T, ...]` (with a literal ellipsis)
-+ `@jsonable[T, U, [...]]` (two or more types)
-+ `@jsonable[Tuple[T, ...]]` (fixed length tuple)
-+ `@jsonable[Tuple[T, U, [...]]]` (variable-length tuple)
++ `@jsonable[T, U, (...)]` (two or more types)
++ `@jsonable[Tuple[T, ...]]` (variable-length tuple)
++ `@jsonable[Tuple[T, U, (...)]]]` (fixed length tuple)
 + `@jsonable[List[T]]`
 + `@jsonable.Array[]` (same syntax as [`Tuple`](https://docs.python.org/3/library/typing.html#typing.Tuple))
 
@@ -81,26 +113,6 @@ After all jsonized attributes have been found, and their type verified, the clas
 The class **must** define an `__init__()` method accepting all jsonized attributes as keyword arguments. This is not checked, but used at deserialization time. `@dataclass` can automatically provide such an `__init__` method.
 
 ---
-
-The `@jsonable` decorator adds the following attributes and methods to the decorated class (denoted as `cls` below) if there are not already defined by the class itself (parent classes are ignored):
-
-#### `cls.Decoder` attribute
-This is a `TypedJSONDecoder` parametrized for the class. It can be used to deserialize instances of the class from JSON (see the [tutorial](Typed-JSON-decoding).
-
-#### `cls.from_json(obj)` classmethod
-This classmethod can also be used to deserialize an instance of the class. It will guess what `obj` is, and how to handle it, using the following heuristic:
-+ if the passed argument has a `read` attribute, it is a file-like object
-+ if it is a subclass of `str` or `bytes`, it is a string-like
-+ else, it is a python object that represents a JSON
-
-> *NOTE* since `str` object are always assumed to be string version of JSON, you cannot decode a str-jsonable value from a Python object (e.g. `"string"`). It must be a string representing a JSON string, so double-quoted (e.g. `'"string"'`)
-
-#### `cls.to_json(self, with_defaults=False)` method, only added on jsonable classes
-This method serializes an instance to a JSON object accepted by `json.dump`. Attributes which value is equal to the default are excluded, unless `with_defaults` is True.
-For jsonable values, arrays or object, the decorator add a stub method that raises a `NotImplementedError`
-
-#### `cls.conflict_with(other)` method
-Test if this jsonable class conflicts with another, that is if a JSON could corresponds to both.
 
 
 
